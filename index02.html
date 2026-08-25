@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大造じいさんとガン - 心情の変化と音階ソングメーカー</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- BIZ UDPGothic Font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'BIZ UDPGothic', 'メイリオ', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 5px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 5px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* 再生時の音のポイント高輝度ネオン発光演出 */
+        .playback-glow-active {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 1), 0 0 12px #ffffff inset !important;
+            filter: brightness(1.6) contrast(1.2);
+            z-index: 20;
+            animation: pulseGlow 0.35s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            from {
+                filter: brightness(1.3) drop-shadow(0 0 10px rgba(245, 158, 11, 0.9));
+            }
+
+            to {
+                filter: brightness(1.7) drop-shadow(0 0 22px rgba(251, 191, 36, 1));
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header Section -->
+    <header class="bg-slate-900/90 border-b border-slate-800/80 shadow-lg backdrop-blur-md sticky top-0 z-30 px-4 py-2">
+        <div class="max-w-7xl mx-auto flex flex-col xl:flex-row items-center justify-between gap-3">
+            <div class="text-center xl:text-left">
+                <h1
+                    class="text-lg sm:text-xl font-bold text-slate-100 tracking-wide flex items-center gap-2 justify-center xl:justify-start">
+                    <span class="text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]">🦆</span> 大造じいさんとガン
+                </h1>
+                <p class="text-xs text-amber-300/90 font-semibold mt-1">
+                    ✨ 大造じいさんの心情の変化を光と音で表現しよう
+                </p>
+            </div>
+
+            <!-- Top Controls Grouped Visually -->
+            <div class="flex flex-wrap items-center justify-center xl:justify-end gap-2.5">
+                <!-- Playback Control Group -->
+                <div
+                    class="flex items-center gap-1.5 bg-slate-800/60 p-1.5 rounded-2xl border border-slate-700/60 backdrop-blur-sm">
+                    <!-- Play/Stop Button -->
+                    <button id="sm-btn-play"
+                        class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl shadow-[0_0_15px_rgba(245,158,11,0.4)] transition-all flex items-center gap-1.5 text-sm cursor-pointer whitespace-nowrap shrink-0">
+                        <svg id="sm-icon-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <span id="sm-text-play">再生</span>
+                    </button>
+
+                    <!-- Restart Button -->
+                    <button id="sm-btn-restart"
+                        class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-3 py-2 rounded-xl border border-amber-500/30 shadow-sm transition-all flex items-center gap-1 text-sm cursor-pointer whitespace-nowrap shrink-0"
+                        title="最初から再生">
+                        <svg class="w-4 h-4 fill-current text-amber-400" viewBox="0 0 24 24">
+                            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                        </svg>
+                        <span>最初から</span>
+                    </button>
+
+                    <!-- Clear Button -->
+                    <button id="sm-btn-clear"
+                        class="bg-slate-800 hover:bg-red-950/60 hover:text-red-300 hover:border-red-500/50 text-slate-300 font-bold px-3 py-2 rounded-xl border border-slate-700/80 shadow-sm transition-all text-sm cursor-pointer whitespace-nowrap shrink-0">
+                        クリア
+                    </button>
+                </div>
+
+                <!-- Settings Group -->
+                <div
+                    class="flex items-center gap-2 bg-slate-800/60 p-1.5 rounded-2xl border border-slate-700/60 backdrop-blur-sm">
+                    <!-- Tempo Slider -->
+                    <div
+                        class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-sm shrink-0 h-10">
+                        <span class="text-xs font-bold text-slate-400">テンポ</span>
+                        <input type="range" id="sm-input-bpm" min="50" max="120" value="65"
+                            class="w-16 accent-amber-400 cursor-pointer">
+                        <span id="sm-bpm-val" class="text-xs font-bold text-amber-400 w-5 text-right">65</span>
+                    </div>
+
+                    <!-- Instrument Selector -->
+                    <div
+                        class="flex items-center gap-1.5 bg-slate-900 px-3 py-1 rounded-xl border border-slate-700/80 shadow-sm shrink-0 h-10">
+                        <span class="text-xs font-bold text-slate-400 shrink-0">音色</span>
+                        <select id="sm-select-inst"
+                            class="bg-transparent text-xs font-bold text-slate-200 outline-none cursor-pointer h-8 py-0 my-auto leading-normal">
+                            <option value="musicbox" class="bg-slate-900 text-slate-200">オルゴール</option>
+                            <option value="piano" class="bg-slate-900 text-slate-200">ピアノ</option>
+                            <option value="marimba" class="bg-slate-900 text-slate-200">マリンバ</option>
+                            <option value="flute" class="bg-slate-900 text-slate-200">フルート</option>
+                            <option value="strings" class="bg-slate-900 text-slate-200">ストリングス</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- User Name Group -->
+                <div
+                    class="flex items-center bg-slate-800/60 p-1.5 rounded-2xl border border-slate-700/60 backdrop-blur-sm">
+                    <div
+                        class="flex items-center gap-1.5 bg-slate-900 px-2 py-1.5 rounded-xl border border-slate-700/80 shadow-sm shrink-0 h-10">
+                        <span class="text-[11px] font-bold text-slate-400 shrink-0">名前</span>
+                        <input type="text" id="sm-input-username" placeholder="入力..."
+                            class="bg-transparent text-[11px] font-bold text-amber-300 outline-none w-16 sm:w-24 placeholder:text-slate-600">
+                    </div>
+                </div>
+
+                <!-- Save/Load Group -->
+                <div
+                    class="flex items-center gap-1.5 bg-slate-800/60 p-1.5 rounded-2xl border border-slate-700/60 backdrop-blur-sm">
+                    <!-- Save Button -->
+                    <button id="sm-btn-save"
+                        class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-2 rounded-xl shadow-[0_0_12px_rgba(37,99,235,0.3)] transition-all flex items-center gap-1 text-sm cursor-pointer whitespace-nowrap shrink-0">
+                        <span>💾</span> セーブ
+                    </button>
+
+                    <!-- Load Button -->
+                    <button id="sm-btn-load"
+                        class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl shadow-[0_0_12px_rgba(5,150,105,0.3)] transition-all flex items-center gap-1 text-sm cursor-pointer whitespace-nowrap shrink-0">
+                        <span>📂</span> ロード
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto w-full p-3 sm:p-5 flex-grow flex flex-col gap-4">
+
+        <!-- Pitch Graph Section -->
+        <div
+            class="bg-slate-900/80 rounded-2xl shadow-xl border border-slate-800/80 p-4 flex flex-col gap-2 backdrop-blur-md">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+                    <span class="text-amber-400 drop-shadow-[0_0_6px_rgba(245,158,11,0.6)]">📈</span> 心情の変化を表すグラフ
+                </h2>
+            </div>
+
+            <div class="flex">
+                <div class="w-32 sm:w-40 shrink-0 border-r border-slate-800 pr-2 flex items-center justify-end">
+                    <span class="text-xs font-bold text-slate-400">心情高低</span>
+                </div>
+                <div id="graph-scroll-container"
+                    class="overflow-x-hidden flex-grow relative bg-slate-950/90 rounded-lg border border-slate-800/80">
+                    <canvas id="pitch-graph-canvas" height="75" class="block"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sequencer Grid Section -->
+        <div
+            class="bg-slate-900/80 rounded-2xl shadow-xl border border-slate-800/80 p-4 flex flex-col gap-3 backdrop-blur-md">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400">左の行で「心情」を選び、マス目をドラッグ（なぞる）またはタップして音を配置します</span>
+                <span class="text-xs text-slate-500">全 126 ステップ</span>
+            </div>
+
+            <div id="sm-grid-wrapper" class="flex border border-slate-800 rounded-xl overflow-hidden bg-slate-950">
+                <!-- Left Column -->
+                <div id="sm-left-labels"
+                    class="w-32 sm:w-40 shrink-0 bg-slate-900 border-r border-slate-800 flex flex-col z-10 shadow-lg">
+                    <div class="h-14 border-b border-slate-800 flex items-center justify-center px-2 bg-slate-950/80">
+                        <span class="text-xs font-bold text-slate-300">心情 / 音階</span>
+                    </div>
+
+                    <!-- Row 0 -->
+                    <div
+                        class="h-10 border-b border-slate-800/80 px-2 flex items-center justify-between bg-blue-950/30">
+                        <span class="text-xs font-bold text-blue-400 shrink-0 leading-normal flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_6px_#60a5fa]"></span>
+                            <span id="label-0" class="w-8 lg:w-12 truncate">友達</span>
+                            <span class="text-[10px] text-blue-500">(2)</span>
+                        </span>
+                        <select data-row="0"
+                            class="note-select bg-slate-900 border border-blue-500/40 rounded-md text-[11px] font-bold text-blue-200 py-1 px-0.5 max-w-[54px] sm:max-w-[64px] h-8 leading-normal outline-none cursor-pointer shadow-sm">
+                            <option value="783.99" class="bg-slate-900 text-slate-200">高ソ</option>
+                            <option value="698.46" class="bg-slate-900 text-slate-200">高ファ</option>
+                            <option value="659.25" class="bg-slate-900 text-slate-200">高ミ</option>
+                            <option value="587.33" class="bg-slate-900 text-slate-200">高レ</option>
+                            <option value="523.25" class="bg-slate-900 text-slate-200">高ド</option>
+                            <option value="493.88" class="bg-slate-900 text-slate-200">シ</option>
+                            <option value="440.00" class="bg-slate-900 text-slate-200">ラ</option>
+                            <option value="392.00" class="bg-slate-900 text-slate-200">ソ</option>
+                            <option value="349.23" class="bg-slate-900 text-slate-200">ファ</option>
+                            <option value="329.63" class="bg-slate-900 text-slate-200">ミ</option>
+                            <option value="293.66" class="bg-slate-900 text-slate-200">レ</option>
+                            <option value="261.63" class="bg-slate-900 text-slate-200">ド</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 1 -->
+                    <div
+                        class="h-10 border-b border-slate-800/80 px-2 flex items-center justify-between bg-emerald-950/30">
+                        <span
+                            class="text-xs font-bold text-emerald-400 shrink-0 leading-normal flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>
+                            <span id="label-1" class="w-8 lg:w-12 truncate">すき</span>
+                            <span class="text-[10px] text-emerald-500">(1)</span>
+                        </span>
+                        <select data-row="1"
+                            class="note-select bg-slate-900 border border-emerald-500/40 rounded-md text-[11px] font-bold text-emerald-200 py-1 px-0.5 max-w-[54px] sm:max-w-[64px] h-8 leading-normal outline-none cursor-pointer shadow-sm">
+                            <option value="783.99" class="bg-slate-900 text-slate-200">高ソ</option>
+                            <option value="698.46" class="bg-slate-900 text-slate-200">高ファ</option>
+                            <option value="659.25" class="bg-slate-900 text-slate-200">高ミ</option>
+                            <option value="587.33" class="bg-slate-900 text-slate-200">高レ</option>
+                            <option value="523.25" class="bg-slate-900 text-slate-200">高ド</option>
+                            <option value="493.88" class="bg-slate-900 text-slate-200">シ</option>
+                            <option value="440.00" class="bg-slate-900 text-slate-200">ラ</option>
+                            <option value="392.00" class="bg-slate-900 text-slate-200">ソ</option>
+                            <option value="349.23" class="bg-slate-900 text-slate-200">ファ</option>
+                            <option value="329.63" class="bg-slate-900 text-slate-200">ミ</option>
+                            <option value="293.66" class="bg-slate-900 text-slate-200">レ</option>
+                            <option value="261.63" class="bg-slate-900 text-slate-200">ド</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div
+                        class="h-10 border-b border-slate-800/80 px-2 flex items-center justify-between bg-amber-950/30">
+                        <span class="text-xs font-bold text-amber-400 shrink-0 leading-normal flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>
+                            <span id="label-2" class="w-8 lg:w-12 truncate">なし</span>
+                            <span class="text-[10px] text-amber-500">(0)</span>
+                        </span>
+                        <select data-row="2"
+                            class="note-select bg-slate-900 border border-amber-500/40 rounded-md text-[11px] font-bold text-amber-200 py-1 px-0.5 max-w-[54px] sm:max-w-[64px] h-8 leading-normal outline-none cursor-pointer shadow-sm">
+                            <option value="783.99" class="bg-slate-900 text-slate-200">高ソ</option>
+                            <option value="698.46" class="bg-slate-900 text-slate-200">高ファ</option>
+                            <option value="659.25" class="bg-slate-900 text-slate-200">高ミ</option>
+                            <option value="587.33" class="bg-slate-900 text-slate-200">高レ</option>
+                            <option value="523.25" class="bg-slate-900 text-slate-200">高ド</option>
+                            <option value="493.88" class="bg-slate-900 text-slate-200">シ</option>
+                            <option value="440.00" class="bg-slate-900 text-slate-200">ラ</option>
+                            <option value="392.00" class="bg-slate-900 text-slate-200">ソ</option>
+                            <option value="349.23" class="bg-slate-900 text-slate-200">ファ</option>
+                            <option value="329.63" class="bg-slate-900 text-slate-200">ミ</option>
+                            <option value="293.66" class="bg-slate-900 text-slate-200">レ</option>
+                            <option value="261.63" class="bg-slate-900 text-slate-200">ド</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div
+                        class="h-10 border-b border-slate-800/80 px-2 flex items-center justify-between bg-orange-950/30">
+                        <span class="text-xs font-bold text-orange-400 shrink-0 leading-normal flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_6px_#fb923c]"></span>
+                            <span id="label-3" class="w-8 lg:w-12 truncate">嫌い</span>
+                            <span class="text-[10px] text-orange-500">(-1)</span>
+                        </span>
+                        <select data-row="3"
+                            class="note-select bg-slate-900 border border-orange-500/40 rounded-md text-[11px] font-bold text-orange-200 py-1 px-0.5 max-w-[54px] sm:max-w-[64px] h-8 leading-normal outline-none cursor-pointer shadow-sm">
+                            <option value="783.99" class="bg-slate-900 text-slate-200">高ソ</option>
+                            <option value="698.46" class="bg-slate-900 text-slate-200">高ファ</option>
+                            <option value="659.25" class="bg-slate-900 text-slate-200">高ミ</option>
+                            <option value="587.33" class="bg-slate-900 text-slate-200">高レ</option>
+                            <option value="523.25" class="bg-slate-900 text-slate-200">高ド</option>
+                            <option value="493.88" class="bg-slate-900 text-slate-200">シ</option>
+                            <option value="440.00" class="bg-slate-900 text-slate-200">ラ</option>
+                            <option value="392.00" class="bg-slate-900 text-slate-200">ソ</option>
+                            <option value="349.23" class="bg-slate-900 text-slate-200">ファ</option>
+                            <option value="329.63" class="bg-slate-900 text-slate-200">ミ</option>
+                            <option value="293.66" class="bg-slate-900 text-slate-200">レ</option>
+                            <option value="261.63" class="bg-slate-900 text-slate-200">ド</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div
+                        class="h-10 border-b-0 border-slate-800/80 px-2 flex items-center justify-between bg-red-950/30">
+                        <span class="text-xs font-bold text-red-400 shrink-0 leading-normal flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_6px_#f87171]"></span>
+                            <span id="label-4" class="w-8 lg:w-12 truncate">てき</span>
+                            <span class="text-[10px] text-red-500">(-2)</span>
+                        </span>
+                        <select data-row="4"
+                            class="note-select bg-slate-900 border border-red-500/40 rounded-md text-[11px] font-bold text-red-200 py-1 px-0.5 max-w-[54px] sm:max-w-[64px] h-8 leading-normal outline-none cursor-pointer shadow-sm">
+                            <option value="783.99" class="bg-slate-900 text-slate-200">高ソ</option>
+                            <option value="698.46" class="bg-slate-900 text-slate-200">高ファ</option>
+                            <option value="659.25" class="bg-slate-900 text-slate-200">高ミ</option>
+                            <option value="587.33" class="bg-slate-900 text-slate-200">高レ</option>
+                            <option value="523.25" class="bg-slate-900 text-slate-200">高ド</option>
+                            <option value="493.88" class="bg-slate-900 text-slate-200">シ</option>
+                            <option value="440.00" class="bg-slate-900 text-slate-200">ラ</option>
+                            <option value="392.00" class="bg-slate-900 text-slate-200">ソ</option>
+                            <option value="349.23" class="bg-slate-900 text-slate-200">ファ</option>
+                            <option value="329.63" class="bg-slate-900 text-slate-200">ミ</option>
+                            <option value="293.66" class="bg-slate-900 text-slate-200">レ</option>
+                            <option value="261.63" class="bg-slate-900 text-slate-200">ド</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Right Scrollable Sequencer Grid -->
+                <div id="grid-scroll-container" class="overflow-x-auto custom-scrollbar flex-grow bg-slate-950">
+                    <div id="sm-grid-body" class="inline-block min-w-full">
+                        <!-- Scene Header Bar -->
+                        <div id="sm-scene-header"
+                            class="h-6 border-b border-slate-800 flex bg-amber-950/40 text-[11px] font-bold text-amber-300 sticky top-0 z-10">
+                        </div>
+                        <!-- Step Header Numbers Bar -->
+                        <div id="sm-step-header"
+                            class="h-8 border-b border-slate-800 flex bg-slate-900/90 text-slate-400 sticky top-6 z-10">
+                        </div>
+                        <!-- Grid Matrix Container -->
+                        <div id="sm-grid-matrix" class="flex flex-col select-none"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-slate-900/90 border-t border-slate-800/80 py-3 text-center text-xs text-slate-500">
+        大造じいさんとガン — 心情・音階学習教材
+    </footer>
+
+    <!-- Confirm Modal -->
+    <div id="sm-modal-backdrop"
+        class="fixed inset-0 bg-slate-950/70 backdrop-blur-md flex items-center justify-center hidden z-50">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 max-w-sm w-full shadow-2xl text-center">
+            <h3 class="font-bold text-slate-100 text-base mb-2">確認</h3>
+            <p class="text-xs text-slate-400 mb-5">入力した心情データをすべて消去しますか？</p>
+            <div class="flex justify-center gap-3">
+                <button id="sm-modal-cancel"
+                    class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-full transition-all">キャンセル</button>
+                <button id="sm-modal-confirm"
+                    class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-full transition-all shadow-[0_0_12px_rgba(220,38,38,0.4)]">消去する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Message -->
+    <div id="sm-toast"
+        class="fixed bottom-6 right-6 bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_0_20px_rgba(0,0,0,0.8)] transition-all duration-300 transform translate-y-10 opacity-0 pointer-events-none z-50 flex items-center gap-2">
+        <span id="sm-toast-text">メッセージ</span>
+    </div>
+
+    <script>
+        // Constants & Configuration
+        const TOTAL_STEPS = 126;
+        const TOTAL_ROWS = 5;
+        const STEP_WIDTH = 28;
+
+        // 『大造じいさんとガン』場面定義
+        const SCENES = [
+            { name: "一、たにし作戦", start: 0, end: 32 },
+            { name: "二、えどの作戦", start: 32, end: 64 },
+            { name: "三、ハヤブサとの戦い", start: 64, end: 96 },
+            { name: "四、残雪との別れ", start: 96, end: 126 }
+        ];
+
+        const LEVEL_KEYS = ['level2', 'level1', 'level0', 'level_neg1', 'level_neg2'];
+        const LEVEL_CONFIGS = {
+            level2: { key: 'level2', label: '友達 (2)', bg: 'bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.8)]', colorHex: '#60a5fa', glowHex: '#3b82f6' },
+            level1: { key: 'level1', label: 'すき (1)', bg: 'bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.8)]', colorHex: '#34d399', glowHex: '#10b981' },
+            level0: { key: 'level0', label: 'なし (0)', bg: 'bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.8)]', colorHex: '#fbbf24', glowHex: '#f59e0b' },
+            level_neg1: { key: 'level_neg1', label: '嫌い (-1)', bg: 'bg-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.8)]', colorHex: '#fb923c', glowHex: '#f97316' },
+            level_neg2: { key: 'level_neg2', label: 'てき (-2)', bg: 'bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.8)]', colorHex: '#f87171', glowHex: '#ef4444' }
+        };
+
+        let PITCH_FREQS = [659.25, 523.25, 392.00, 329.63, 261.63];
+        let gridState = Array.from({ length: TOTAL_ROWS }, () => Array(TOTAL_STEPS).fill(false));
+
+        let smIsPlaying = false;
+        let smCurrentStep = 0;
+        let smTimerId = null;
+        let isMouseDown = false;
+
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioCtxClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type = 'musicbox', duration = 2.0) {
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+
+                if (type === 'piano') {
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const filter = ctx.createBiquadFilter();
+
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(freq, now);
+                    osc2.type = 'triangle';
+                    osc2.frequency.setValueAtTime(freq * 2, now);
+
+                    const gain2 = ctx.createGain();
+                    gain2.gain.setValueAtTime(0.2, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(freq * 3.5, now);
+                    filter.frequency.exponentialRampToValueAtTime(freq * 1.1, now + duration);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.35, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                    osc1.connect(filter);
+                    osc2.connect(gain2);
+                    gain2.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + duration + 0.1);
+                    osc2.stop(now + duration + 0.1);
+
+                } else if (type === 'marimba') {
+                    const osc = ctx.createOscillator();
+                    const harmonic = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const harmGain = ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    harmonic.type = 'sine';
+                    harmonic.frequency.setValueAtTime(freq * 3.8, now);
+
+                    harmGain.gain.setValueAtTime(0.15, now);
+                    harmGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.5, now + 0.008);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.8);
+
+                    osc.connect(gain);
+                    harmonic.connect(harmGain);
+                    harmGain.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(now);
+                    harmonic.start(now);
+                    osc.stop(now + duration);
+                    harmonic.stop(now + 0.35);
+
+                } else if (type === 'flute') {
+                    const osc = ctx.createOscillator();
+                    const lfo = ctx.createOscillator();
+                    const lfoGain = ctx.createGain();
+                    const gain = ctx.createGain();
+                    const filter = ctx.createBiquadFilter();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    lfo.frequency.setValueAtTime(5.5, now);
+                    lfoGain.gain.setValueAtTime(freq * 0.012, now);
+                    lfo.connect(osc.frequency);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(freq * 2.5, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.3, now + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.2);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    lfo.start(now);
+                    osc.start(now);
+                    lfo.stop(now + duration * 1.2 + 0.1);
+                    osc.stop(now + duration * 1.2 + 0.1);
+
+                } else if (type === 'strings') {
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+
+                    osc1.type = 'sawtooth';
+                    osc2.type = 'sawtooth';
+
+                    osc1.frequency.setValueAtTime(freq, now);
+                    osc2.frequency.setValueAtTime(freq * 1.004, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(900, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.25, now + 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.3);
+
+                    osc1.connect(filter);
+                    osc2.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + duration * 1.3 + 0.1);
+                    osc2.stop(now + duration * 1.3 + 0.1);
+
+                } else {
+                    const osc = ctx.createOscillator();
+                    const overtone = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const overGain = ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    overtone.type = 'sine';
+                    overtone.frequency.setValueAtTime(freq * 2, now);
+                    overGain.gain.setValueAtTime(0.2, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.4, now + 0.005);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.2);
+
+                    osc.connect(gain);
+                    overtone.connect(overGain);
+                    overGain.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(now);
+                    overtone.start(now);
+                    osc.stop(now + duration * 1.2 + 0.1);
+                    overtone.stop(now + duration * 1.2 + 0.1);
+                }
+            } catch (e) {
+                console.error('Audio play error:', e);
+            }
+        }
+
+        // DOM Elements
+        const smBtnPlay = document.getElementById('sm-btn-play');
+        const smBtnRestart = document.getElementById('sm-btn-restart');
+        const smIconPlay = document.getElementById('sm-icon-play');
+        const smTextPlay = document.getElementById('sm-text-play');
+        const smBtnClear = document.getElementById('sm-btn-clear');
+        const smBtnSave = document.getElementById('sm-btn-save');
+        const smBtnLoad = document.getElementById('sm-btn-load');
+        const smToast = document.getElementById('sm-toast');
+        const smToastText = document.getElementById('sm-toast-text');
+        const smInputBpm = document.getElementById('sm-input-bpm');
+        const smBpmVal = document.getElementById('sm-bpm-val');
+        const smSelectInst = document.getElementById('sm-select-inst');
+        const pitchCanvas = document.getElementById('pitch-graph-canvas');
+        const smSceneHeader = document.getElementById('sm-scene-header');
+        const smStepHeader = document.getElementById('sm-step-header');
+        const smGridMatrix = document.getElementById('sm-grid-matrix');
+        const gridScrollContainer = document.getElementById('grid-scroll-container');
+        const graphScrollContainer = document.getElementById('graph-scroll-container');
+        const smModalBackdrop = document.getElementById('sm-modal-backdrop');
+        const smModalCancel = document.getElementById('sm-modal-cancel');
+        const smModalConfirm = document.getElementById('sm-modal-confirm');
+
+        function showToast(msg) {
+            if (!smToast || !smToastText) return;
+            smToastText.textContent = msg;
+            smToast.classList.remove('translate-y-10', 'opacity-0');
+            smToast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                smToast.classList.remove('translate-y-0', 'opacity-100');
+                smToast.classList.add('translate-y-10', 'opacity-0');
+            }, 2500);
+        }
+
+        function saveCurrentData() {
+            const labels = [];
+            for (let i = 0; i < TOTAL_ROWS; i++) {
+                const el = document.getElementById('label-' + i);
+                if (el) labels.push(el.tagName === 'INPUT' ? el.value : el.textContent);
+            }
+            const dataToSave = {
+                gridState: gridState,
+                PITCH_FREQS: PITCH_FREQS,
+                bpm: smInputBpm.value,
+                inst: smSelectInst.value,
+                labels: labels,
+                scenes: SCENES.map(s => s.name),
+                username: document.getElementById('sm-input-username') ? document.getElementById('sm-input-username').value : ''
+            };
+            try {
+                localStorage.setItem('taizo_song_maker_save', JSON.stringify(dataToSave));
+                showToast('💾 データをセーブしました！');
+            } catch (e) {
+                showToast('⚠️ 保存に失敗しました');
+            }
+        }
+
+        function loadSavedData() {
+            const raw = localStorage.getItem('taizo_song_maker_save');
+            if (!raw) {
+                showToast('⚠️ セーブデータが見つかりません');
+                return;
+            }
+            try {
+                stopSongMaker();
+                const data = JSON.parse(raw);
+                if (data.gridState) gridState = data.gridState;
+                if (data.PITCH_FREQS) PITCH_FREQS = data.PITCH_FREQS;
+                if (data.bpm) {
+                    smInputBpm.value = data.bpm;
+                    smBpmVal.textContent = data.bpm;
+                }
+                if (data.inst) smSelectInst.value = data.inst;
+                if (data.labels) {
+                    for (let i = 0; i < TOTAL_ROWS; i++) {
+                        const el = document.getElementById('label-' + i);
+                        if (el && data.labels[i] !== undefined) {
+                            if (el.tagName === 'INPUT') el.value = data.labels[i];
+                            else el.textContent = data.labels[i];
+                        }
+                    }
+                }
+
+                if (data.scenes && Array.isArray(data.scenes)) {
+                    for (let i = 0; i < SCENES.length; i++) {
+                        if (data.scenes[i] !== undefined) {
+                            SCENES[i].name = data.scenes[i];
+                        }
+                    }
+                }
+
+                if (data.username !== undefined && document.getElementById('sm-input-username')) {
+                    document.getElementById('sm-input-username').value = data.username;
+                }
+
+                initSequencerUI();
+                showToast('📂 データをロードしました！');
+            } catch (e) {
+                showToast('⚠️ 復元に失敗しました');
+            }
+        }
+
+        function initSequencerUI() {
+            // Scene Header
+            smSceneHeader.innerHTML = '';
+            SCENES.forEach((scene, idx) => {
+                const sceneDiv = document.createElement('div');
+                const stepsInScene = scene.end - scene.start;
+                sceneDiv.style.width = `${stepsInScene * STEP_WIDTH}px`;
+                sceneDiv.className = 'shrink-0 flex items-center justify-center border-r border-amber-800/60 px-2';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = scene.name;
+                input.className = 'bg-transparent text-center w-full outline-none border-b border-transparent focus:border-amber-400 hover:bg-amber-900/50 transition-colors font-bold text-amber-300 truncate text-[11px]';
+                input.addEventListener('input', (e) => {
+                    SCENES[idx].name = e.target.value;
+                });
+
+                sceneDiv.appendChild(input);
+                smSceneHeader.appendChild(sceneDiv);
+            });
+
+            // Step Header
+            smStepHeader.innerHTML = '';
+            for (let col = 0; col < TOTAL_STEPS; col++) {
+                const headerCell = document.createElement('div');
+                headerCell.style.width = `${STEP_WIDTH}px`;
+                headerCell.className = `shrink-0 flex items-center justify-center text-[10px] font-bold border-r border-slate-800/80 ${col % 4 === 0 ? 'bg-slate-800/60 text-amber-300/80' : 'text-slate-500'}`;
+                headerCell.textContent = col + 1;
+                smStepHeader.appendChild(headerCell);
+            }
+
+            // Grid Matrix
+            smGridMatrix.innerHTML = '';
+            for (let row = 0; row < TOTAL_ROWS; row++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'h-10 flex border-b border-slate-800/80';
+                const levelKey = LEVEL_KEYS[row];
+                const cfg = LEVEL_CONFIGS[levelKey];
+
+                for (let col = 0; col < TOTAL_STEPS; col++) {
+                    const cell = document.createElement('div');
+                    cell.id = `sm-cell-${row}-${col}`;
+                    cell.style.width = `${STEP_WIDTH}px`;
+
+                    const isCellActive = gridState[row][col];
+                    if (isCellActive) {
+                        cell.className = `shrink-0 border-r border-slate-800/80 cursor-pointer transition-all duration-100 flex items-center justify-center ${cfg.bg} ${col % 4 === 0 ? 'border-l-2 border-l-slate-700' : ''}`;
+                    } else {
+                        cell.className = `shrink-0 border-r border-slate-800/80 cursor-pointer transition-all duration-100 flex items-center justify-center ${col % 4 === 0 ? 'border-l-2 border-l-slate-700 bg-slate-900/60' : 'bg-slate-950/40'} hover:bg-slate-800/60`;
+                    }
+
+                    cell.addEventListener('mousedown', (e) => {
+                        isMouseDown = true;
+                        setGridCell(row, col);
+                    });
+                    cell.addEventListener('mouseenter', (e) => {
+                        if (isMouseDown) {
+                            setGridCell(row, col);
+                        }
+                    });
+
+                    rowDiv.appendChild(cell);
+                }
+                smGridMatrix.appendChild(rowDiv);
+            }
+
+            const noteSelects = document.querySelectorAll('.note-select');
+            noteSelects.forEach(select => {
+                const r = parseInt(select.getAttribute('data-row'), 10);
+                const currentFreqStr = PITCH_FREQS[r].toFixed(2);
+
+                for (let i = 0; i < select.options.length; i++) {
+                    if (parseFloat(select.options[i].value).toFixed(2) === currentFreqStr) {
+                        select.selectedIndex = i;
+                        break;
+                    }
+                }
+
+                select.addEventListener('change', (e) => {
+                    PITCH_FREQS[r] = parseFloat(e.target.value);
+                    playTone(PITCH_FREQS[r], smSelectInst.value, 2.0);
+                    drawPitchGraph();
+                });
+            });
+
+            pitchCanvas.width = TOTAL_STEPS * STEP_WIDTH;
+            drawPitchGraph();
+        }
+
+        function setGridCell(rowIndex, colIndex) {
+            getAudioContext();
+            const levelKey = LEVEL_KEYS[rowIndex];
+
+            for (let r = 0; r < TOTAL_ROWS; r++) {
+                gridState[r][colIndex] = false;
+                const cell = document.getElementById(`sm-cell-${r}-${colIndex}`);
+                if (cell) {
+                    cell.className = `shrink-0 border-r border-slate-800/80 cursor-pointer transition-all duration-100 flex items-center justify-center ${colIndex % 4 === 0 ? 'border-l-2 border-l-slate-700 bg-slate-900/60' : 'bg-slate-950/40'} hover:bg-slate-800/60`;
+                }
+            }
+
+            gridState[rowIndex][colIndex] = true;
+            const activeCell = document.getElementById(`sm-cell-${rowIndex}-${colIndex}`);
+            if (activeCell) {
+                activeCell.className = `shrink-0 border-r border-slate-800/80 cursor-pointer transition-all duration-100 flex items-center justify-center ${LEVEL_CONFIGS[levelKey].bg} ${colIndex % 4 === 0 ? 'border-l-2 border-l-slate-700' : ''}`;
+            }
+
+            playTone(PITCH_FREQS[rowIndex], smSelectInst.value, 1.5);
+            drawPitchGraph();
+        }
+
+        function drawPitchGraph() {
+            if (!pitchCanvas) return;
+            const ctx = pitchCanvas.getContext('2d');
+            const width = pitchCanvas.width;
+            const height = pitchCanvas.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Dark grid background lines
+            const rowHeight = height / TOTAL_ROWS;
+            for (let r = 0; r < TOTAL_ROWS; r++) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1;
+                ctx.moveTo(0, r * rowHeight + rowHeight / 2);
+                ctx.lineTo(width, r * rowHeight + rowHeight / 2);
+                ctx.stroke();
+            }
+
+            const points = [];
+            for (let col = 0; col < TOTAL_STEPS; col++) {
+                for (let r = 0; r < TOTAL_ROWS; r++) {
+                    if (gridState[r][col]) {
+                        const x = col * STEP_WIDTH + STEP_WIDTH / 2;
+                        const y = r * rowHeight + rowHeight / 2;
+                        points.push({ x, y, row: r, col });
+                        break;
+                    }
+                }
+            }
+
+            if (points.length > 0) {
+                // Neon connecting line
+                ctx.save();
+                ctx.shadowColor = '#f59e0b';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(points[i].x, points[i].y);
+                }
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+                ctx.restore();
+
+                // Glowing points
+                points.forEach(pt => {
+                    const cfg = LEVEL_CONFIGS[LEVEL_KEYS[pt.row]];
+                    ctx.save();
+                    ctx.shadowColor = cfg.glowHex;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2);
+                    ctx.fillStyle = cfg.colorHex;
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+                    ctx.restore();
+                });
+            }
+
+            // 再生中：現在のステップに音のポイントがある場合の超高輝度ネオン発光
+            if (smIsPlaying) {
+                const activePt = points.find(pt => pt.col === smCurrentStep);
+                if (activePt) {
+                    ctx.save();
+                    ctx.shadowColor = '#fbbf24';
+                    ctx.shadowBlur = 25;
+                    ctx.beginPath();
+                    ctx.arc(activePt.x, activePt.y, 11, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }
+
+        function startSongMaker() {
+            getAudioContext();
+            smIsPlaying = true;
+            smIconPlay.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+            smTextPlay.textContent = '停止';
+
+            const bpm = parseInt(smInputBpm.value, 10) || 65;
+            const intervalMs = (60 / bpm / 2) * 1000;
+
+            smTimerId = setInterval(() => {
+                for (let r = 0; r < TOTAL_ROWS; r++) {
+                    if (gridState[r][smCurrentStep]) {
+                        playTone(PITCH_FREQS[r], smSelectInst.value, 2.0);
+                    }
+                }
+
+                updatePlaybackHighlight(smCurrentStep);
+                autoScrollToStep(smCurrentStep);
+                drawPitchGraph();
+
+                smCurrentStep++;
+                if (smCurrentStep >= TOTAL_STEPS) {
+                    smCurrentStep = 0;
+                }
+            }, intervalMs);
+        }
+
+        function stopSongMaker() {
+            smIsPlaying = false;
+            if (smTimerId) clearInterval(smTimerId);
+            smTimerId = null;
+
+            smIconPlay.innerHTML = '<path d="M8 5v14l11-7z"/>';
+            smTextPlay.textContent = '再生';
+
+            clearPlaybackHighlight();
+            drawPitchGraph();
+        }
+
+        function autoScrollToStep(step) {
+            if (!gridScrollContainer) return;
+            const stepPos = step * STEP_WIDTH;
+            const containerWidth = gridScrollContainer.clientWidth;
+            const currentScroll = gridScrollContainer.scrollLeft;
+
+            if (stepPos < currentScroll || stepPos > currentScroll + containerWidth - 100) {
+                gridScrollContainer.scrollLeft = stepPos - 40;
+            }
+        }
+
+        function updatePlaybackHighlight(step) {
+            clearPlaybackHighlight();
+            for (let r = 0; r < TOTAL_ROWS; r++) {
+                const cell = document.getElementById(`sm-cell-${r}-${step}`);
+                if (cell && gridState[r][step]) {
+                    cell.classList.add('playback-glow-active');
+                }
+            }
+        }
+
+        function clearPlaybackHighlight() {
+            const glowActives = document.querySelectorAll('.playback-glow-active');
+            glowActives.forEach(el => el.classList.remove('playback-glow-active'));
+        }
+
+        function setupEvents() {
+            window.addEventListener('mouseup', () => { isMouseDown = false; });
+
+            if (gridScrollContainer && graphScrollContainer) {
+                gridScrollContainer.addEventListener('scroll', () => {
+                    graphScrollContainer.scrollLeft = gridScrollContainer.scrollLeft;
+                });
+            }
+
+            smBtnPlay.addEventListener('click', () => {
+                if (smIsPlaying) stopSongMaker();
+                else startSongMaker();
+            });
+
+            smBtnRestart.addEventListener('click', () => {
+                stopSongMaker();
+                smCurrentStep = 0;
+                autoScrollToStep(0);
+                drawPitchGraph();
+            });
+
+            // Modal dialog for clear confirmation
+            smBtnClear.addEventListener('click', () => {
+                smModalBackdrop.classList.remove('hidden');
+            });
+
+            smModalCancel.addEventListener('click', () => {
+                smModalBackdrop.classList.add('hidden');
+            });
+
+            smModalConfirm.addEventListener('click', () => {
+                smModalBackdrop.classList.add('hidden');
+                stopSongMaker();
+                smCurrentStep = 0;
+                gridState = Array.from({ length: TOTAL_ROWS }, () => Array(TOTAL_STEPS).fill(false));
+                initSequencerUI();
+                showToast('🧹 データをクリアしました');
+            });
+
+            smBtnSave.addEventListener('click', saveCurrentData);
+            smBtnLoad.addEventListener('click', loadSavedData);
+
+            smInputBpm.addEventListener('input', (e) => {
+                smBpmVal.textContent = e.target.value;
+                if (smIsPlaying) {
+                    stopSongMaker();
+                    startSongMaker();
+                }
+            });
+        }
+
+        window.onload = function () {
+            initSequencerUI();
+            setupEvents();
+        };
+    </script>
+</body>
+
+</html>
